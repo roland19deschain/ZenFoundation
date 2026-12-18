@@ -2,20 +2,25 @@ import Foundation
 
 public extension NSPredicate {
 	
-	/**
-	 Returns a predicate that evaluates whether the string is not empty.
-	 - parameter keyPath: The keypath to field of type `String`.
-	 */
+	/// Returns a predicate that evaluates whether the string at the given key path is neither empty nor `nil`.
+	///
+	/// The receiver is not used: the method returns a new predicate.
+	///
+	/// - Parameter keyPath: The key path of a `String` property.
+	/// - Returns: A predicate on the property.
 	func stringNotEmpty(_ keyPath: String) -> NSPredicate {
 		NSPredicate(format: "%K != '' AND %K != nil", keyPath, keyPath)
 	}
 	
-	/**
-	 Returns a predicate that evaluates whether the string length is equal to given argument.
-	 Pay attention that `%K.length` syntax did not work with a string with a leading '/' character.
-	 - parameter keyPath: The keypath to field of type `String`.
-	 - parameter value: The `length` value to compare.
-	 */
+	/// Returns a predicate that evaluates whether the length of the string at the given key path is equal to the value.
+	///
+	/// The receiver is not used: the method returns a new predicate. The `%K.length` syntax does not work
+	/// with key paths that start with `/`.
+	///
+	/// - Parameters:
+	///   - keyPath: The key path of a `String` property.
+	///   - value: The length to compare with.
+	/// - Returns: A predicate on the property.
 	func stringLength(
 		_ keyPath: String,
 		equalTo value: CVarArg
@@ -23,12 +28,17 @@ public extension NSPredicate {
 		NSPredicate(format: "%K.length == %@", keyPath, value)
 	}
 	
-	/**
-	 Returns a predicate that evaluates whether the value in specified keypath
-	 equal to the value specified as second argument.
-	 - parameter keyPath: The keypath to field.
-	 - parameter value: The value to compare.
-	 */
+	/// Returns a predicate that evaluates whether the value at the given key path is equal to the value.
+	///
+	/// ```swift
+	/// NSPredicate.keyPath("name", equalTo: "John") // name == "John"
+	/// NSPredicate.keyPath("age", equalTo: 30) // age == 30
+	/// ```
+	///
+	/// - Parameters:
+	///   - keyPath: The key path of the property.
+	///   - value: The value to compare with.
+	/// - Returns: A predicate on the property.
 	static func keyPath(
 		_ keyPath: String,
 		equalTo value: CVarArg
@@ -40,11 +50,18 @@ public extension NSPredicate {
 		}
 	}
 	
-	/**
-	 Returns a predicate that evaluates whether the collection contains the value in specified keypath.
-	 - parameter values: The collection where to search.
-	 - parameter keyPath: The keypath to field.
-	 */
+	/// Returns a predicate that evaluates whether the value at the given key path is one of the values.
+	///
+	/// A single value is compared with `==`, several values with `IN`.
+	///
+	/// ```swift
+	/// NSPredicate.values(["John", "Anna"], contains: "name") // name IN {"John", "Anna"}
+	/// ```
+	///
+	/// - Parameters:
+	///   - values: The allowed values.
+	///   - keyPath: The key path of the property.
+	/// - Returns: A predicate on the property.
 	static func values(
 		_ values: [CVarArg],
 		contains keyPath: String
@@ -61,11 +78,16 @@ public extension NSPredicate {
 		)
 	}
 	
-	/**
-	 Returns a predicate that evaluates whether the value inmore than specified keypath is within specified range.
-	 - parameter keyPath: The keypath to field.
-	 - parameter range: The allowable range.
-	 */
+	/// Returns a predicate that evaluates whether the value at the given key path lies within the closed range.
+	///
+	/// ```swift
+	/// NSPredicate.keyPath("age", within: 18...65) // age >= 18 AND age <= 65
+	/// ```
+	///
+	/// - Parameters:
+	///   - keyPath: The key path of a numeric property.
+	///   - range: The allowed values, including the upper bound.
+	/// - Returns: A predicate on the property.
 	static func keyPath(
 		_ keyPath: String,
 		within range: CountableClosedRange<Int>
@@ -77,11 +99,12 @@ public extension NSPredicate {
 		)
 	}
 	
-	/**
-	 Returns a predicate that evaluates whether the value in specified keypath is within specified range.
-	 - parameter keyPath: The keypath to field.
-	 - parameter range: The allowable range.
-	 */
+	/// Returns a predicate that evaluates whether the value at the given key path lies within the half-open range.
+	///
+	/// - Parameters:
+	///   - keyPath: The key path of a numeric property.
+	///   - range: The allowed values, excluding the upper bound.
+	/// - Returns: A predicate on the property.
 	static func keyPath(
 		_ keyPath: String,
 		within range: CountableRange<Int>

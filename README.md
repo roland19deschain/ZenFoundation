@@ -1,29 +1,79 @@
 # ZenFoundation
 
-A small, dependency-free library of concise, reusable extensions for the Swift standard library and Foundation.
+[![Swift 6.4](https://img.shields.io/badge/Swift-6.4-orange.svg)](https://swift.org)
+[![Platforms](https://img.shields.io/badge/platforms-iOS%20%7C%20tvOS%20%7C%20macOS%20%7C%20watchOS-lightgrey.svg)](https://swift.org)
+[![Swift Package Manager](https://img.shields.io/badge/SPM-compatible-brightgreen.svg)](https://swift.org/package-manager/)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Highlights
-
-- **Pure extensions** — no wrapper types, no executables, no resources, no dependencies.
-- **UI-free** — usable on non-UI Apple platforms.
-- **Foundation extensions:** `AttributedString`, `CharacterSet`, `DateFormatter`, `Decimal`, `FileManager`, `Locale`, `OperationQueue`, `NSPredicate`, `Scanner`, `URL`, `UserDefaults`.
-- **Swift stdlib extensions:** `String`.
+ZenFoundation is a small, dependency-free collection of concise extensions of Foundation and the Swift
+standard library: predicate builders and operators, file and URL helpers, scanners, decimals, formatters
+and more. It contains no UI framework code, so it works on every Apple platform.
 
 ## Requirements
 
-- Swift 5.10+ (Swift language version 5)
-- iOS 14 · tvOS 14 · macOS 10.15 · watchOS 6
+- **iOS** 26.0+ / **tvOS** 26.0+ / **watchOS** 26.0+ / **macOS** 26.0+
+- Xcode with Swift 6.4+
 
 ## Installation
 
-**Swift Package Manager**
+ZenFoundation is distributed via [Swift Package Manager](https://swift.org/package-manager/):
 
 ```swift
-.package(url: "https://github.com/<owner>/ZenFoundation.git", from: "1.0.0")
+dependencies: [
+	.package(url: "https://github.com/roland19deschain/ZenFoundation.git", from: "3.0.0")
+]
 ```
 
-Also distributed via **CocoaPods**.
+## Usage
+
+### Predicates
+
+```swift
+let adults: NSPredicate = .keyPath("age", within: 18...65)
+let named: NSPredicate = .values(["John", "Anna"], contains: "name")
+let predicate = adults && named || !NSPredicate.relationshipNotEmpty("cards")
+
+let hasJohn: NSPredicate = .hasAtLeastOne(
+	entityField: "name",
+	equalTo: "John",
+	inRelationship: "citizens"
+)
+```
+
+### URLs and files
+
+```swift
+let url: URL = "https://example.com/search" // a URL from a string literal
+url.with(["q": "swift"]) // https://example.com/search?q=swift
+
+let file = URL.documentDirectory.appendingPathComponent("video.mov")
+try file.fileSize // 10_485_760
+try file.fileSizeString // "10.5 MB"
+try file.modificationDate
+try URL.cachesDirectory.directoryOccupiedDiskSize(includingSubfolders: true) as String // "120 MB"
+
+try FileManager.default.createDirectoryIfNeeeded(URL.documentDirectory.appendingPathComponent("Exports"))
+```
+
+### Values and text
+
+```swift
+Decimal(string: "2.345")?.rounded(2) // 2.35
+Scanner(string: "3.5 kg").scanDouble // 3.5
+DateFormatter(template: "MMMMd").string(from: Date()) // "December 18"
+Locale(identifier: "en").alphabet // ["A", "B", ..., "a", "b", ...]
+
+var text = NSAttributedString(string: "Hello")
+text += ", world"
+
+UserDefaults.standard["launchCount"] = 5
+let launchCount: Int? = UserDefaults.standard["launchCount"]
+
+throw "The file is corrupted" // String is an Error
+```
+
+Every public declaration is documented: use Quick Help in Xcode (⌥-click) for details and examples.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+ZenFoundation is released under an MIT license. See [LICENSE](LICENSE) for more information.

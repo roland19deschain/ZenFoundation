@@ -2,14 +2,18 @@ import Foundation
 
 public extension URL {
 	
-	/// Returns a boolean value that indicates whether the resource is a directory.
+	/// A Boolean value indicating whether the resource at the URL is a directory.
+	///
+	/// - Throws: An error of `resourceValues(forKeys:)`, for example if the resource does not exist.
 	var isDirectory: Bool {
 		get throws {
 			try resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true
 		}
 	}
 	
-	/// Returns a boolean value that indicates whether the resource is reachable.
+	/// A Boolean value indicating whether the resource at the URL is reachable.
+	///
+	/// - Throws: The error of `checkResourceIsReachable()` if the resource is not reachable.
 	var isReachable: Bool {
 		get throws {
 			try checkResourceIsReachable()

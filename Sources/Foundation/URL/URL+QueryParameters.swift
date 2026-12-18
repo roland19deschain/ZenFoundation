@@ -2,7 +2,14 @@ import Foundation
 
 public extension URL {
 	
-	/// Returns url with given query parameters.
+	/// Returns the URL with the given query parameters added before its existing query items.
+	///
+	/// ```swift
+	/// URL(string: "https://example.com/search")?.with(["q": "swift"]) // https://example.com/search?q=swift
+	/// ```
+	///
+	/// - Parameter queryParameters: The names and values of the query parameters to add.
+	/// - Returns: The URL with the parameters, or `nil` if the URL cannot be parsed into components.
 	func with(_ queryParameters: [String: String]) -> URL? {
 		guard var components = URLComponents(
 			url: self,
@@ -10,7 +17,7 @@ public extension URL {
 		) else {
 			return nil
 		}
-		var queryItems = queryParameters.map {
+		var queryItems: [URLQueryItem] = queryParameters.map {
 			URLQueryItem(
 				name: $0,
 				value: $1
@@ -23,7 +30,11 @@ public extension URL {
 		return components.url
 	}
 	
-	/// Add query parameters to url.
+	/// Adds the given query parameters before the existing query items of the URL.
+	///
+	/// The URL is not changed if it cannot be parsed into components.
+	///
+	/// - Parameter queryParameters: The names and values of the query parameters to add.
 	mutating func append(_ queryParameters: [String: String]) {
 		guard var components = URLComponents(
 			url: self,
@@ -31,7 +42,7 @@ public extension URL {
 		) else {
 			return
 		}
-		var queryItems = queryParameters.map {
+		var queryItems: [URLQueryItem] = queryParameters.map {
 			URLQueryItem(
 				name: $0,
 				value: $1

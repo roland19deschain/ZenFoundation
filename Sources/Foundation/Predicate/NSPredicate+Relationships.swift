@@ -2,19 +2,25 @@ import Foundation
 
 public extension NSPredicate {
 	
-	/**
-	 Returns a predicate that evaluates whether the relationship contains more than 0 entities.
-	 - parameter keyPath: The keypath to _to-many_ relationship.
-	 */
+	/// Returns a predicate that evaluates whether the to-many relationship at the given key path is not empty.
+	///
+	/// - Parameter keyPath: The key path of a to-many relationship.
+	/// - Returns: A predicate on the relationship.
 	static func relationshipNotEmpty(_ keyPath: String) -> NSPredicate {
 		relationship(keyPath, countMoreThan: 0)
 	}
 	
-	/**
-	 Returns a predicate that evaluates whether the relationship contains more entities than specified count.
-	 - parameter keyPath: The keypath to _to-many_ relationship.
-	 - parameter count: The number to compare with entities count.
-	 */
+	/// Returns a predicate that evaluates whether the to-many relationship at the given key path
+	/// contains more objects than the given number.
+	///
+	/// ```swift
+	/// NSPredicate.relationship("clients", countMoreThan: 10) // clients.@count > 10
+	/// ```
+	///
+	/// - Parameters:
+	///   - keyPath: The key path of a to-many relationship.
+	///   - count: The number of objects to compare with.
+	/// - Returns: A predicate on the relationship.
 	static func relationship(
 		_ keyPath: String,
 		countMoreThan count: Int
@@ -22,20 +28,22 @@ public extension NSPredicate {
 		NSPredicate(format: "%K.@count > \(count)", keyPath)
 	}
 	
-	/**
-	 Returns a predicate that evaluates whether specified field is equal to given value in all entities in specified relationship.
-	 ### Usage example: ###
-	 ```
-	 let allClientsHasCardPredicate: NSPredicate = .all(
-	 entityField: #keyPath(Person.hasCard),
-	 equalTo: NSNumber(booleanLiteral: true).stringValue,
-	 inRelationship: #keyPath(Bank.clients)
-	 )
-	 ```
-	 - parameter entityFieldKeyPath: The entity field key path.
-	 - parameter fieldValue: The value to compare with entity field.
-	 - parameter relationshipKeyPath: The relationship to entity (to many) key path.
-	 */
+	/// Returns a predicate that evaluates whether the field of every object in the to-many relationship
+	/// is equal to the value.
+	///
+	/// ```swift
+	/// let allClientsHaveCard: NSPredicate = .all(
+	/// 	entityField: #keyPath(Person.hasCard),
+	/// 	equalTo: NSNumber(booleanLiteral: true).stringValue,
+	/// 	inRelationship: #keyPath(Bank.clients)
+	/// )
+	/// ```
+	///
+	/// - Parameters:
+	///   - entityFieldKeyPath: The key path of the field of the related objects.
+	///   - fieldValue: The value to compare the field with.
+	///   - relationshipKeyPath: The key path of the to-many relationship.
+	/// - Returns: A predicate on the relationship.
 	static func all(
 		entityField entityFieldKeyPath: String,
 		equalTo fieldValue: String,
@@ -52,21 +60,22 @@ public extension NSPredicate {
 		)
 	}
 	
-	/**
-	 Returns a predicate that evaluates whether there is at least one entity with field which is equal to given value
-	 in specified relationship.
-	 ### Usage example: ###
-	 ```
-	 let atLeastOneJohnPredicate: NSPredicate = .all(
-	 entityField: #keyPath(Person.name),
-	 equalTo: "John",
-	 inRelationship: #keyPath(City.citizens)
-	 )
-	 ```
-	 - parameter entityFieldKeyPath: The entity field key path.
-	 - parameter fieldValue: The value to compare with entity field.
-	 - parameter relationshipKeyPath: The relationship to entity (to many) key path.
-	 */
+	/// Returns a predicate that evaluates whether the field of at least one object in the to-many relationship
+	/// is equal to the value.
+	///
+	/// ```swift
+	/// let hasJohn: NSPredicate = .hasAtLeastOne(
+	/// 	entityField: #keyPath(Person.name),
+	/// 	equalTo: "John",
+	/// 	inRelationship: #keyPath(City.citizens)
+	/// )
+	/// ```
+	///
+	/// - Parameters:
+	///   - entityFieldKeyPath: The key path of the field of the related objects.
+	///   - fieldValue: The value to compare the field with.
+	///   - relationshipKeyPath: The key path of the to-many relationship.
+	/// - Returns: A predicate on the relationship.
 	static func hasAtLeastOne(
 		entityField entityFieldKeyPath: String,
 		equalTo fieldValue: String,

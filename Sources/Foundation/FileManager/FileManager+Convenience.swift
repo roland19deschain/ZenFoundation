@@ -2,7 +2,10 @@ import Foundation
 
 public extension FileManager {
 	
-	/// Returns device remaining disk free space (in bytes).
+	/// Returns the free space of the volume that contains the given directory of the user, in bytes.
+	///
+	/// - Parameter directory: The directory whose volume to check.
+	/// - Returns: The free space, or `nil` if it cannot be determined.
 	func deviceRemainingFreeSpace(directory: SearchPathDirectory) -> Int64? {
 		guard
 			let documentDirectory = NSSearchPathForDirectoriesInDomains(
@@ -18,7 +21,11 @@ public extension FileManager {
 		return freeSize.int64Value
 	}
 	
-	/// Returns a string containing the formatted value of device remaining disk free space (in bytes).
+	/// Returns the free space of the volume that contains the given directory of the user,
+	/// formatted with a byte count formatter.
+	///
+	/// - Parameter directory: The directory whose volume to check.
+	/// - Returns: The formatted free space, such as `"12.3 GB"`, or `nil` if it cannot be determined.
 	func deviceRemainingFreeSpace(directory: SearchPathDirectory) -> String? {
 		guard
 			let documentDirectory = NSSearchPathForDirectoriesInDomains(
@@ -34,7 +41,10 @@ public extension FileManager {
 		return ByteCountFormatter().string(fromByteCount: freeSize.int64Value)
 	}
 	
-	/// Creates a directory at the specified URL, if it already exists does nothing.
+	/// Creates a directory, with the intermediate directories, at the given URL unless something exists there.
+	///
+	/// - Parameter url: The file URL of the directory.
+	/// - Throws: The error of `createDirectory(at:withIntermediateDirectories:attributes:)`.
 	func createDirectoryIfNeeeded(_ url: URL) throws {
 		var isDirectory: ObjCBool = true
 		guard !fileExists(

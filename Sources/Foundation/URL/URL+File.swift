@@ -2,14 +2,18 @@ import Foundation
 
 public extension URL {
 	
-	/// Returns the attributes of the item.
-	var attributes: [FileAttributeKey : Any] {
+	/// The attributes of the file or directory at the URL.
+	///
+	/// - Throws: An error of `FileManager.attributesOfItem(atPath:)`.
+	var attributes: [FileAttributeKey: Any] {
 		get throws {
 			try FileManager.default.attributesOfItem(atPath: path)
 		}
 	}
-
-	/// Returns the file’s size of item in bytes.
+	
+	/// The size of the file at the URL, in bytes.
+	///
+	/// - Throws: An error of `attributes`, or a `String` error if the size is unavailable.
 	var fileSize: UInt64 {
 		get throws {
 			guard let size = try attributes[.size] as? UInt64 else {
@@ -18,9 +22,10 @@ public extension URL {
 			return size
 		}
 	}
-
-	/// Returns the file’s size localized description, formatted
-	/// with the appropriate byte modifier like KB, MB, GB and so on.
+	
+	/// The size of the file at the URL, formatted as a file size such as `"1.2 MB"`.
+	///
+	/// - Throws: The error of `fileSize`.
 	var fileSizeString: String {
 		get throws {
 			ByteCountFormatter.string(
@@ -30,7 +35,9 @@ public extension URL {
 		}
 	}
 	
-	/// Returns the file's creation date.
+	/// The creation date of the file or directory at the URL.
+	///
+	/// - Throws: An error of `attributes`, or a `String` error if the date is unavailable.
 	var creationDate: Date {
 		get throws {
 			guard let date = try attributes[.creationDate] as? Date else {
@@ -40,7 +47,9 @@ public extension URL {
 		}
 	}
 	
-	/// Returns the file’s last modified date.
+	/// The modification date of the file or directory at the URL.
+	///
+	/// - Throws: An error of `attributes`, or a `String` error if the date is unavailable.
 	var modificationDate: Date {
 		get throws {
 			guard let date = try attributes[.modificationDate] as? Date else {

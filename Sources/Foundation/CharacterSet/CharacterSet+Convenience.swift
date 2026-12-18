@@ -2,7 +2,13 @@ import Foundation
 
 public extension CharacterSet {
 	
-	/// Returns characters representing the given set.
+	/// The characters of the set, in the order of their code points.
+	///
+	/// Code points that are not valid Unicode scalars, such as surrogates, are skipped.
+	///
+	/// ```swift
+	/// CharacterSet(charactersIn: "cab").characters // ["a", "b", "c"]
+	/// ```
 	var characters: [Character] {
 		codePoints.compactMap { codePoint in
 			UnicodeScalar(codePoint).map {
@@ -11,7 +17,13 @@ public extension CharacterSet {
 		}
 	}
 	
-	/// Returns code points representing the given set.
+	/// The Unicode code points of the set, in ascending order.
+	///
+	/// The code points are read from the `bitmapRepresentation` of the set, including the supplementary planes.
+	///
+	/// ```swift
+	/// CharacterSet(charactersIn: "AB").codePoints // [65, 66]
+	/// ```
 	var codePoints: [Int] {
 		var result: [Int] = []
 		var plane: Int = 0

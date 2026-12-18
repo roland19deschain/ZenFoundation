@@ -2,7 +2,9 @@ import Foundation
 
 public extension URL {
 	
-	/// Returs available volume capacity in bytes.
+	/// The available capacity of the volume that contains the resource, in bytes.
+	///
+	/// - Throws: An error of `resourceValues(forKeys:)`, or a `String` error if the value is unavailable.
 	var availableDiskSpace: Int {
 		get throws {
 			guard let value = try resourceValues(forKeys: [
@@ -14,7 +16,9 @@ public extension URL {
 		}
 	}
 	
-	/// Returs total volume capacity in bytes.
+	/// The total capacity of the volume that contains the resource, in bytes.
+	///
+	/// - Throws: An error of `resourceValues(forKeys:)`, or a `String` error if the value is unavailable.
 	var totalDiskSpace: Int {
 		get throws {
 			guard let value = try resourceValues(forKeys: [
@@ -26,7 +30,11 @@ public extension URL {
 		}
 	}
 	
-	/// Returns occupied disk size (in bytes) of a directory including its subfolders or not.
+	/// Returns the disk space allocated for the files of the directory, in bytes.
+	///
+	/// - Parameter includingSubfolders: Pass `true` to include the contents of the subdirectories.
+	/// - Returns: The total allocated size of the files.
+	/// - Throws: A `String` error if the URL is not a reachable directory, or an error of `FileManager`.
 	func directoryOccupiedDiskSize(
 		includingSubfolders: Bool = false
 	) throws -> Int {
@@ -60,7 +68,11 @@ public extension URL {
 		}
 	}
 	
-	/// Returns string witch contains the directory occupied disk size,  including its subfolders or not.
+	/// Returns the disk space allocated for the files of the directory, formatted as a file size.
+	///
+	/// - Parameter includingSubfolders: Pass `true` to include the contents of the subdirectories.
+	/// - Returns: The formatted size, such as `"1.2 MB"`.
+	/// - Throws: A `String` error if the URL is not a reachable directory, or an error of `FileManager`.
 	func directoryOccupiedDiskSize(
 		includingSubfolders: Bool = false
 	) throws -> String {

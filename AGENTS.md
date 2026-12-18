@@ -1,98 +1,110 @@
-# ZenFoundation Agent Guide
+# AGENTS.md
 
-## Scope
+Guidance for AI coding agents working in this repository.
 
-These instructions apply to the entire repository.
+## Project overview
 
-ZenFoundation is a small, dependency-free library of public Swift and Foundation extensions. It is distributed as a static Swift Package named `ZenFoundation`.
+ZenFoundation is a small, dependency-free library of extensions of Foundation and the Swift standard library:
+`NSPredicate` builders and operators, `URL` helpers (files, disk space, query parameters, string literals),
+`Scanner`, `Decimal`, `DateFormatter`, `CharacterSet`, `Locale`, `FileManager`, `OperationQueue`,
+`UserDefaults`, `NSAttributedString` and `String` conveniences.
 
-Treat source compatibility as a primary constraint. Existing public extensions, global operators, overloads, conformances, names, and behavior may be used directly by downstream applications.
+- Distribution: **Swift Package Manager only** (CocoaPods support was dropped — do not add a podspec).
+- Swift tools version: **6.4**, language mode: **Swift 6** (strict concurrency checking is on).
+- Platforms: iOS 26+, tvOS 26+, macOS 26+, watchOS 26+.
+- Product: a single **static** library `ZenFoundation`.
+- Imports only `Foundation`; no UI frameworks, so the code compiles on every supported platform.
 
-## Repository Map
+## Layout
 
-- `Package.swift` — Swift tools 5.10 manifest, package platforms, products, and targets.
-- `Sources/Foundation/<Type>/` — extensions of Foundation types, grouped by the extended type.
-- `Sources/Swift/<Type>/` — extensions of Swift standard-library types.
-- `README.md` — short package overview.
+```
+Package.swift
+Sources/
+  Foundation/<Type>/<Type>+<Capability>.swift   extensions of Foundation types
+  Swift/<Type>/<Type>+<Capability>.swift        extensions of Swift standard library types
+Tests/                                          XCTest target, one file per area
+```
 
-The package has one source target and no test target. It has no external package dependencies, generated sources, resources, executable targets, or checked-in Xcode project.
+## Build & test
 
-## Architecture and Source Organization
+```bash
+swift build
+swift test
+# every platform must compile, not only macOS:
+xcodebuild -scheme ZenFoundation -destination 'generic/platform=iOS' build
+xcodebuild -scheme ZenFoundation -destination 'generic/platform=tvOS' build
+xcodebuild -scheme ZenFoundation -destination 'generic/platform=watchOS' build
+```
 
-- Keep the library focused on concise, reusable Foundation and Swift conveniences.
-- Prefer extensions over wrapper types when adding behavior consistent with the existing API.
-- Put a new API under the directory for the type it extends.
-- Name extension files `Type+Capability.swift`, matching the existing layout.
-- Split unrelated capabilities into separate files rather than growing a generic convenience file.
-- Import `Foundation` directly in source files that use Foundation APIs.
-- Do not add third-party dependencies without explicit user approval.
-- Avoid adding Apple UI framework dependencies; the library supports non-UI Apple platforms.
-- Do not add generated files or Xcode user/workspace artifacts to the repository.
+After code changes, build and run the tests to verify them; the build must stay free of warnings.
+Tests must be deterministic: pass explicit locales and time zones, create file system fixtures in a unique
+temporary directory and remove them, use a separate `UserDefaults` suite, do not depend on free disk capacity.
 
-## Public API and Compatibility
+## Conventions
 
-- Assume every `public` declaration is shipped API.
-- Do not rename, remove, narrow, or change the semantics of existing public APIs unless the task explicitly calls for a breaking change.
-- Preserve existing overload sets. Several conveniences intentionally expose the same operation with different return types or input types.
-- Treat the global `NSPredicate` operators and the `URL: ExpressibleByStringLiteral` and `String: LocalizedError` conformances as compatibility-sensitive.
-- Prefer additive changes. If an API must be replaced, keep a forwarding deprecated API when practical and document the migration.
-- Add `public` deliberately. Declarations inside a `public extension` are public unless given a narrower access level.
-- Use availability annotations or conditional compilation when a new Foundation API is unavailable on any supported deployment target.
-- Preserve observable details such as query-item ordering, thrown errors, optional-vs-throwing behavior, and filesystem traversal scope unless the requested change explicitly alters them.
+### Files and naming
+- One capability per file, named `<Type>+<Capability>.swift`, placed in the directory of the extended type.
+- Prefer extensions over wrapper types.
 
-## Package Metadata
+### Code style
+- Indent with **tabs**.
+- Blank lines keep the Xcode indentation: inside `{ ... }` a blank line consists of as many tabs as there are
+  enclosing braces (one inside a type or an extension, two inside its method). Blank lines at the top level stay empty.
+  Never strip this whitespace.
+- Annotate the type of a local constant or variable when the compiler has to infer it from a non-trivial
+  expression: arithmetic, `??`, ternary operators, collection literals, chains of closures.
+  Do not annotate when the type is obvious: initializer calls, properties and methods with a known result type,
+  casts and optional bindings of them.
+- Avoid `static` stored properties and helper methods: keep logic in instance members or in a separate helper type
+  whose instance does the work. Static convenience constructors (`NSPredicate.alwaysTrue`, `URL.documentDirectory`,
+  the `NSPredicate` factory methods) are fine.
+- Public extensions are declared as `public extension Type { ... }` with a blank line
+  after the opening brace and before the closing brace.
+- Long calls are split one argument per line (see existing files).
 
-Current SwiftPM deployment targets are:
+### Public API
+- The library is consumed by other projects: **do not rename, remove or change signatures/behaviour
+  of public declarations** unless explicitly requested. Additive changes are fine; to fix a name,
+  add the new declaration and deprecate the old one with `@available(*, deprecated, renamed:)`.
+- Preserve the existing overload sets: several conveniences intentionally expose the same operation with
+  different return types (`deviceRemainingFreeSpace` and `directoryOccupiedDiskSize` return `Int` or `String`).
+- Compatibility-sensitive surfaces: the global `NSPredicate` operators (`&&`, `||`, `+`, `-`, `|`, `!`),
+  the global `NSAttributedString` operators, `URL: ExpressibleByStringLiteral` and `String: Error, LocalizedError`.
+- **Never duplicate an API of Foundation**: an extension member with the same name as a Foundation member
+  (for example `URL.cachesDirectory` or `Decimal.isZero`) makes every use of it ambiguous for the clients.
+- Build predicates with `NSPredicate(format:argumentArray:)`: never interpolate values into the format string
+  and never pass Swift integers to `%@` through `CVarArg`.
 
-- iOS 14;
-- tvOS 14;
-- macOS 10.15;
-- watchOS 6.
+### Concurrency (Swift 6)
+- The library has no shared mutable state and no own types; keep it that way. Value types added in the future
+  conform to `Sendable` and `Equatable`.
 
-When a task intentionally changes deployment targets, Swift language/tool versions, source layout, product type, or dependencies, update `Package.swift` as part of the same focused change. Do not edit this metadata incidentally.
+### Documentation
+Every declaration has a `///` doc comment (no `/** */` blocks) in the following order:
 
-Files added anywhere under `Sources/` are automatically included by the SwiftPM target path.
+````swift
+/// One-sentence summary of what the declaration returns or does.
+///
+/// Optional discussion: units, default values, side effects, edge cases.
+///
+/// ```swift
+/// Decimal(string: "2.345")?.rounded(2) // 2.35
+/// ```
+///
+/// - Parameters:
+///   - scale: The number of fractional digits to keep.
+///   - mode: The rounding mode.
+/// - Returns: The rounded value.
+````
 
-## Swift Style
+- Use `- Parameter name:` for a single parameter and `- Parameters:` with an indented list for several.
+- Use `- Returns:`, `- Throws:`, `- Precondition:`, `- Warning:` (crashes, exceptions, races).
+- Code examples use fenced ```` ```swift ```` blocks; the results in examples must be correct (cover them with tests).
+- Refer to code with backticks (`nil`, `true`, `URL`), write "a Boolean value" for `Bool` results.
+- Members that implement protocol requirements inherit their documentation.
 
-- Follow the style of the surrounding file; there is no repository formatter or linter configuration.
-- Use tabs for indentation.
-- Preserve Xcode-inserted tabs on otherwise blank separator lines in Swift files. Do not strip them in formatting-only edits.
-- Keep opening braces on the declaration line.
-- For multiline calls and declarations, place one argument or parameter per line and align continuation structure as in neighboring code.
-- Keep one blank line between logical sections and before a closing type or extension brace, matching existing files.
-- Write documentation comments in English for new public APIs.
-- Document behavior, units, default values, errors, and non-obvious edge cases rather than restating the symbol name.
-- Avoid broad formatting cleanup, typo correction, or modernization outside the requested scope.
-
-## Tests
-
-- No test target or `Tests/` directory is currently configured.
-- Do not recreate an empty test target as incidental cleanup.
-- When a task explicitly requires automated coverage, add a `ZenFoundationTests` test target in `Package.swift`, place focused XCTest files under `Tests/`, and use `@testable import ZenFoundation`.
-- Name tests after the extended type or capability, and cover success, boundary, and failure behavior relevant to the change.
-- For filesystem APIs, create isolated temporary fixtures and remove them after the test.
-- Keep tests deterministic: do not depend on the user's locale, time zone, home-directory contents, free disk capacity, network, or test execution order.
-- When behavior is locale- or time-zone-sensitive, pass explicit values.
-- For public API changes, include a test that demonstrates the intended call site where practical.
-
-Do not claim regression coverage that was not added and run.
-
-## Commands and Validation
-
-- Prefix shell commands with `rtk`.
-- Use `rg` or `rg --files` for repository searches.
-- Do not run Xcode builds, SwiftPM builds, or `swift test` unless the user explicitly asks for them.
-- If builds are explicitly requested, use `rtk swift build`.
-- If tests are explicitly requested, first verify that the current package has a test target; then use `rtk swift test`.
-- For documentation-only changes, inspect the diff and run `rtk git diff --check`.
-- For source changes when builds were not authorized, perform static inspection and clearly report that compilation and tests were not run.
-- Do not introduce a formatter or linter merely to validate a focused change.
-
-## Change Discipline
-
-- Inspect `git status` before editing and preserve unrelated user changes.
-- Keep diffs limited to the requested behavior.
-- Do not edit release versions, deployment targets, package product type, or dependency policy incidentally.
-- Do not commit, tag, push, or publish unless explicitly requested.
-- In the final report, list changed files and state exactly which validation was performed, including any build or test omission required by these instructions.
+## Repository rules
+- Do not commit, push, tag or create branches unless the maintainer explicitly asks; leave changes in the working tree for review.
+- Releases: commits go to `develop`, `master` is fast-forwarded to `develop`, the release is a lightweight
+  tag in the `MAJOR.MINOR.PATCH` format (e.g. `3.0.0`) pushed together with both branches.
+- `LICENSE` intentionally has no year in the copyright line.

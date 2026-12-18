@@ -2,22 +2,23 @@ import Foundation
 
 public extension DateFormatter {
 	
-	/**
-	 A convenient way to create a DateFormatter from template, with autoupdating
-	 current locale and autoupdating current time zone.
-	 
-	 - parameter template: A string containing date format patterns (such as
-	 "MM" or "h"). Note that the template string is used only to specify which
-	 date format components should be included. Ordering and other text will
-	 not be preserved.
-	 - parameter options: No options are currently defined.
-	 - parameter locale: The locale for which the template is required,
-	 default value is autoupdatingCurrent (a locale which tracks the user’s
-	 current preferences).
-	 - parameter timeZone: The time zone for the new formatter, default value
-	 is autoupdatingCurrent (the time zone currently used by the system,
-	 automatically updating to the user’s current preference).
-	 */
+	/// Creates a date formatter with the date format generated from a template for the given locale.
+	///
+	/// The template specifies only which date components to include: their order, separators and other text
+	/// come from the locale.
+	///
+	/// ```swift
+	/// let formatter = DateFormatter(template: "MMMMd")
+	/// formatter.string(from: date) // "December 18" for English, "18 декабря" for Russian
+	/// ```
+	///
+	/// - Parameters:
+	///   - template: The date format patterns to include, such as `"MM"`, `"d"` or `"h"`.
+	///   - options: Reserved, pass `0`.
+	///   - locale: The locale to generate the date format for. Defaults to the locale that tracks
+	///     the current preferences of the user.
+	///   - timeZone: The time zone of the formatter. Defaults to the time zone that tracks the current
+	///     time zone of the system.
 	convenience init(
 		template: String,
 		options: Int = 0,
