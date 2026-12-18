@@ -41,26 +41,33 @@ public extension FileManager {
 		return ByteCountFormatter().string(fromByteCount: freeSize.int64Value)
 	}
 	
-	/// Creates a directory, with the intermediate directories, at the given URL unless something exists there.
+	/// Creates a directory, with the intermediate directories, at the given URL unless the directory exists.
+	///
+	/// ```swift
+	/// try FileManager.default.createDirectoryIfNeeded(URL.documentsDirectory.appendingPathComponent("Exports"))
+	/// ```
+	///
+	/// - Parameter url: The file URL of the directory.
+	/// - Throws: The error of `createDirectory(at:withIntermediateDirectories:attributes:)`, for example
+	///   if a file that is not a directory exists at the URL.
+	func createDirectoryIfNeeded(_ url: URL) throws {
+		var isDirectory: ObjCBool = false
+		if fileExists(atPath: url.path, isDirectory: &isDirectory), isDirectory.boolValue {
+			return
+		}
+		try createDirectory(
+			at: url,
+			withIntermediateDirectories: true
+		)
+	}
+	
+	/// Creates a directory, with the intermediate directories, at the given URL unless the directory exists.
 	///
 	/// - Parameter url: The file URL of the directory.
 	/// - Throws: The error of `createDirectory(at:withIntermediateDirectories:attributes:)`.
+	@available(*, deprecated, renamed: "createDirectoryIfNeeded(_:)")
 	func createDirectoryIfNeeeded(_ url: URL) throws {
-		var isDirectory: ObjCBool = true
-		guard !fileExists(
-			atPath: url.path,
-			isDirectory: &isDirectory
-		) else {
-			return
-		}
-		do {
-			try createDirectory(
-				at: url,
-				withIntermediateDirectories: true
-			)
-		} catch {
-			throw error
-		}
+		try createDirectoryIfNeeded(url)
 	}
 	
 }

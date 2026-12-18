@@ -52,7 +52,7 @@ try file.fileSizeString // "10.5 MB"
 try file.modificationDate
 try URL.cachesDirectory.directoryOccupiedDiskSize(includingSubfolders: true) as String // "120 MB"
 
-try FileManager.default.createDirectoryIfNeeeded(URL.documentDirectory.appendingPathComponent("Exports"))
+try FileManager.default.createDirectoryIfNeeded(URL.documentDirectory.appendingPathComponent("Exports"))
 ```
 
 ### Values and text

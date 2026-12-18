@@ -87,10 +87,18 @@ final class FileSystemTests: XCTestCase {
 	
 	func testCreateDirectoryIfNeeded() throws {
 		let nested = directory.appendingPathComponent("a/b", isDirectory: true)
-		try FileManager.default.createDirectoryIfNeeeded(nested)
+		try FileManager.default.createDirectoryIfNeeded(nested)
 		XCTAssertTrue(try nested.isDirectory)
-		try FileManager.default.createDirectoryIfNeeeded(nested)
+		try FileManager.default.createDirectoryIfNeeded(nested)
 		XCTAssertTrue(try nested.isDirectory)
+	}
+	
+	func testCreateDirectoryIfNeededOverFile() throws {
+		// A file at the URL used to be taken for the directory, so the method succeeded without creating it.
+		let file = directory.appendingPathComponent("Exports")
+		try Data("file".utf8).write(to: file)
+		XCTAssertThrowsError(try FileManager.default.createDirectoryIfNeeded(file))
+		XCTAssertFalse(try file.isDirectory)
 	}
 	
 }
