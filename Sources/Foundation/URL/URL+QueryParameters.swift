@@ -4,6 +4,8 @@ public extension URL {
 	
 	/// Returns the URL with the given query parameters added before its existing query items.
 	///
+	/// The parameters are sorted by name, so the result is the same on every launch of the app.
+	///
 	/// ```swift
 	/// URL(string: "https://example.com/search")?.with(["q": "swift"]) // https://example.com/search?q=swift
 	/// ```
@@ -17,10 +19,12 @@ public extension URL {
 		) else {
 			return nil
 		}
-		var queryItems: [URLQueryItem] = queryParameters.map {
+		var queryItems: [URLQueryItem] = queryParameters.sorted {
+			$0.key < $1.key
+		}.map {
 			URLQueryItem(
-				name: $0,
-				value: $1
+				name: $0.key,
+				value: $0.value
 			)
 		}
 		if let existingQueryItems = components.queryItems {
@@ -30,7 +34,7 @@ public extension URL {
 		return components.url
 	}
 	
-	/// Adds the given query parameters before the existing query items of the URL.
+	/// Adds the given query parameters, sorted by name, before the existing query items of the URL.
 	///
 	/// The URL is not changed if it cannot be parsed into components.
 	///
@@ -42,10 +46,12 @@ public extension URL {
 		) else {
 			return
 		}
-		var queryItems: [URLQueryItem] = queryParameters.map {
+		var queryItems: [URLQueryItem] = queryParameters.sorted {
+			$0.key < $1.key
+		}.map {
 			URLQueryItem(
-				name: $0,
-				value: $1
+				name: $0.key,
+				value: $0.value
 			)
 		}
 		if let existingQueryItems = components.queryItems {

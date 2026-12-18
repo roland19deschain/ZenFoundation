@@ -83,6 +83,19 @@ final class FileSystemTests: XCTestCase {
 		XCTAssertEqual(mutableURL.absoluteString, "https://example.com/search?q=swift&page=2")
 	}
 	
+	func testQueryParametersOrderIsDeterministic() throws {
+		// The parameters used to follow the iteration order of the dictionary, which differs between launches.
+		let url = try XCTUnwrap(URL(string: "https://example.com/search?page=2"))
+		let parameters: [String: String] = ["q": "swift", "sort": "date", "lang": "en", "a": "1"]
+		XCTAssertEqual(
+			url.with(parameters)?.absoluteString,
+			"https://example.com/search?a=1&lang=en&q=swift&sort=date&page=2"
+		)
+		var mutableURL = url
+		mutableURL.append(parameters)
+		XCTAssertEqual(mutableURL.absoluteString, "https://example.com/search?a=1&lang=en&q=swift&sort=date&page=2")
+	}
+	
 	// MARK: - FileManager
 	
 	func testCreateDirectoryIfNeeded() throws {
