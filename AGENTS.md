@@ -1,6 +1,15 @@
 # AGENTS.md
 
-Guidance for AI coding agents working in this repository.
+Guidance for AI coding agents working in this repository, including Claude Code: this is the only agent guide,
+there is no separate `CLAUDE.md`.
+
+Key rules:
+
+- Build with `swift build`, test with `swift test`, and build for iOS, tvOS and watchOS with `xcodebuild`;
+  the build must stay free of warnings.
+- Treat every `public` declaration as shipped API; never duplicate a Foundation API in an extension.
+- Indent with tabs and keep the Xcode indentation of blank lines.
+- Do not commit, tag or push unless explicitly asked.
 
 ## Project overview
 
