@@ -55,6 +55,17 @@ final class FoundationExtensionsTests: XCTestCase {
 		XCTAssertEqual(formatter.timeZone, TimeZone(identifier: "UTC"))
 	}
 	
+	func testDateFormatterTemplateUsesLocale() throws {
+		// The locale was used only to generate the format: the names of months came from the current locale.
+		let utc = try XCTUnwrap(TimeZone(identifier: "UTC"))
+		let date = Date(timeIntervalSince1970: 1_797_552_000) // 18 December 2026, UTC
+		let russian = DateFormatter(template: "MMMMd", locale: Locale(identifier: "ru_RU"), timeZone: utc)
+		let english = DateFormatter(template: "MMMMd", locale: Locale(identifier: "en_US"), timeZone: utc)
+		XCTAssertEqual(russian.locale, Locale(identifier: "ru_RU"))
+		XCTAssertEqual(russian.string(from: date), "18 декабря")
+		XCTAssertEqual(english.string(from: date), "December 18")
+	}
+	
 	// MARK: - OperationQueue
 	
 	func testRunningOperations() {
