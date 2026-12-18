@@ -25,10 +25,16 @@ public extension NSPredicate {
 		_ keyPath: String,
 		equalTo value: CVarArg
 	) -> NSPredicate {
-		NSPredicate(format: "%K.length == %@", keyPath, value)
+		NSPredicate(
+			format: "%K.length == %@",
+			argumentArray: [keyPath, value]
+		)
 	}
 	
 	/// Returns a predicate that evaluates whether the value at the given key path is equal to the value.
+	///
+	/// The value is passed to the predicate as an argument, never as a part of the format string,
+	/// so any value is compared literally.
 	///
 	/// ```swift
 	/// NSPredicate.keyPath("name", equalTo: "John") // name == "John"
@@ -43,11 +49,10 @@ public extension NSPredicate {
 		_ keyPath: String,
 		equalTo value: CVarArg
 	) -> NSPredicate {
-		if type(of: value) == String.self {
-			return NSPredicate(format: "%K == %@", keyPath, value)
-		} else {
-			return NSPredicate(format: "%K == \(value)", keyPath)
-		}
+		NSPredicate(
+			format: "%K == %@",
+			argumentArray: [keyPath, value]
+		)
 	}
 	
 	/// Returns a predicate that evaluates whether the value at the given key path is one of the values.
@@ -70,7 +75,10 @@ public extension NSPredicate {
 			values.count == 1,
 			let first = values.first
 		else {
-			return NSPredicate(format: "%K IN %@", keyPath, values)
+			return NSPredicate(
+				format: "%K IN %@",
+				argumentArray: [keyPath, values]
+			)
 		}
 		return self.keyPath(
 			keyPath,
@@ -93,9 +101,8 @@ public extension NSPredicate {
 		within range: CountableClosedRange<Int>
 	) -> NSPredicate {
 		NSPredicate(
-			format: "%K >= %@ && %K <= %@",
-			keyPath, range.lowerBound,
-			keyPath, range.upperBound
+			format: "%K >= %@ AND %K <= %@",
+			argumentArray: [keyPath, range.lowerBound, keyPath, range.upperBound]
 		)
 	}
 	
@@ -110,9 +117,8 @@ public extension NSPredicate {
 		within range: CountableRange<Int>
 	) -> NSPredicate {
 		NSPredicate(
-			format: "%K >= %@ && %K < %@",
-			keyPath, range.lowerBound,
-			keyPath, range.upperBound
+			format: "%K >= %@ AND %K < %@",
+			argumentArray: [keyPath, range.lowerBound, keyPath, range.upperBound]
 		)
 	}
 	

@@ -64,6 +64,30 @@ final class PredicateTests: XCTestCase {
 		XCTAssertTrue(NSPredicate.keyPath("age", equalTo: 17).evaluate(with: anna))
 	}
 	
+	func testKeyPathEqualToAnyValue() {
+		// Values other than `String` used to be interpolated into the format string:
+		// "John Smith" could not be parsed, an `NSString` was treated as a key path.
+		let smith = Person(name: "John Smith", age: 40)
+		XCTAssertTrue(NSPredicate.keyPath("name", equalTo: "John Smith").evaluate(with: smith))
+		XCTAssertTrue(NSPredicate.keyPath("name", equalTo: NSString(string: "Anna")).evaluate(with: anna))
+		XCTAssertFalse(NSPredicate.keyPath("name", equalTo: "age").evaluate(with: anna))
+		XCTAssertTrue(NSPredicate.keyPath("name", equalTo: "' OR 1 == 1 OR name == '").not.evaluate(with: anna))
+	}
+	
+	func testKeyPathWithinRange() {
+		// The integer bounds used to be passed to `%@` as `CVarArg`, which crashed.
+		XCTAssertTrue(NSPredicate.keyPath("age", within: 18...30).evaluate(with: john))
+		XCTAssertFalse(NSPredicate.keyPath("age", within: 18...30).evaluate(with: anna))
+		XCTAssertTrue(NSPredicate.keyPath("age", within: 17..<18).evaluate(with: anna))
+		XCTAssertFalse(NSPredicate.keyPath("age", within: 18..<30).evaluate(with: john))
+	}
+	
+	func testStringLength() {
+		// The integer length used to be passed to `%@` as `CVarArg`, which crashed.
+		XCTAssertTrue(NSPredicate.alwaysTrue.stringLength("name", equalTo: 4).evaluate(with: john))
+		XCTAssertFalse(NSPredicate.alwaysTrue.stringLength("name", equalTo: 3).evaluate(with: john))
+	}
+	
 	func testValuesContains() {
 		let predicate: NSPredicate = .values(["John", "Anna"], contains: "name")
 		XCTAssertTrue(predicate.evaluate(with: john))

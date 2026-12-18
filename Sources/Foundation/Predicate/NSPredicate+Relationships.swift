@@ -25,7 +25,10 @@ public extension NSPredicate {
 		_ keyPath: String,
 		countMoreThan count: Int
 	) -> NSPredicate {
-		NSPredicate(format: "%K.@count > \(count)", keyPath)
+		NSPredicate(
+			format: "%K.@count > %@",
+			argumentArray: [keyPath, count]
+		)
 	}
 	
 	/// Returns a predicate that evaluates whether the field of every object in the to-many relationship
