@@ -84,8 +84,10 @@ final class PredicateTests: XCTestCase {
 	
 	func testStringLength() {
 		// The integer length used to be passed to `%@` as `CVarArg`, which crashed.
-		XCTAssertTrue(NSPredicate.alwaysTrue.stringLength("name", equalTo: 4).evaluate(with: john))
-		XCTAssertFalse(NSPredicate.alwaysTrue.stringLength("name", equalTo: 3).evaluate(with: john))
+		XCTAssertTrue(NSPredicate.stringLength("name", equalTo: 4).evaluate(with: john))
+		XCTAssertFalse(NSPredicate.stringLength("name", equalTo: 3).evaluate(with: john))
+		let implicit: NSPredicate = .stringLength("name", equalTo: 4)
+		XCTAssertTrue(implicit.evaluate(with: john))
 	}
 	
 	func testValuesContains() {
@@ -97,7 +99,7 @@ final class PredicateTests: XCTestCase {
 	}
 	
 	func testStringNotEmpty() {
-		let predicate = NSPredicate.alwaysTrue.stringNotEmpty("name")
+		let predicate = NSPredicate.stringNotEmpty("name")
 		XCTAssertTrue(predicate.evaluate(with: john))
 		XCTAssertFalse(predicate.evaluate(with: empty))
 	}

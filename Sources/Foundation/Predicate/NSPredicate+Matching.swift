@@ -4,30 +4,61 @@ public extension NSPredicate {
 	
 	/// Returns a predicate that evaluates whether the string at the given key path is neither empty nor `nil`.
 	///
-	/// The receiver is not used: the method returns a new predicate.
+	/// ```swift
+	/// NSPredicate.stringNotEmpty("name") // name != "" AND name != nil
+	/// ```
 	///
 	/// - Parameter keyPath: The key path of a `String` property.
 	/// - Returns: A predicate on the property.
-	func stringNotEmpty(_ keyPath: String) -> NSPredicate {
+	static func stringNotEmpty(_ keyPath: String) -> NSPredicate {
 		NSPredicate(format: "%K != '' AND %K != nil", keyPath, keyPath)
 	}
 	
 	/// Returns a predicate that evaluates whether the length of the string at the given key path is equal to the value.
 	///
-	/// The receiver is not used: the method returns a new predicate. The `%K.length` syntax does not work
-	/// with key paths that start with `/`.
+	/// The `%K.length` syntax does not work with key paths that start with `/`.
+	///
+	/// ```swift
+	/// NSPredicate.stringLength("code", equalTo: 6) // code.length == 6
+	/// ```
 	///
 	/// - Parameters:
 	///   - keyPath: The key path of a `String` property.
 	///   - value: The length to compare with.
 	/// - Returns: A predicate on the property.
-	func stringLength(
+	static func stringLength(
 		_ keyPath: String,
 		equalTo value: CVarArg
 	) -> NSPredicate {
 		NSPredicate(
 			format: "%K.length == %@",
 			argumentArray: [keyPath, value]
+		)
+	}
+	
+	/// Returns a predicate that evaluates whether the string at the given key path is neither empty nor `nil`.
+	///
+	/// - Parameter keyPath: The key path of a `String` property.
+	/// - Returns: A new predicate on the property; the receiver is not used.
+	@available(*, deprecated, message: "The receiver is not used: call the static NSPredicate.stringNotEmpty(_:)")
+	func stringNotEmpty(_ keyPath: String) -> NSPredicate {
+		NSPredicate.stringNotEmpty(keyPath)
+	}
+	
+	/// Returns a predicate that evaluates whether the length of the string at the given key path is equal to the value.
+	///
+	/// - Parameters:
+	///   - keyPath: The key path of a `String` property.
+	///   - value: The length to compare with.
+	/// - Returns: A new predicate on the property; the receiver is not used.
+	@available(*, deprecated, message: "The receiver is not used: call the static NSPredicate.stringLength(_:equalTo:)")
+	func stringLength(
+		_ keyPath: String,
+		equalTo value: CVarArg
+	) -> NSPredicate {
+		NSPredicate.stringLength(
+			keyPath,
+			equalTo: value
 		)
 	}
 	
