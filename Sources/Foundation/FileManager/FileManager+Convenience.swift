@@ -61,13 +61,4 @@ public extension FileManager {
 		)
 	}
 	
-	/// Creates a directory, with the intermediate directories, at the given URL unless the directory exists.
-	///
-	/// - Parameter url: The file URL of the directory.
-	/// - Throws: The error of `createDirectory(at:withIntermediateDirectories:attributes:)`.
-	@available(*, deprecated, renamed: "createDirectoryIfNeeded(_:)")
-	func createDirectoryIfNeeeded(_ url: URL) throws {
-		try createDirectoryIfNeeded(url)
-	}
-	
 }

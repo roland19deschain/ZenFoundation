@@ -73,8 +73,9 @@ temporary directory and remove them, use a separate `UserDefaults` suite, do not
 
 ### Public API
 - The library is consumed by other projects: **do not rename, remove or change signatures/behaviour
-  of public declarations** unless explicitly requested. Additive changes are fine; to fix a name,
-  add the new declaration and deprecate the old one with `@available(*, deprecated, renamed:)`.
+  of public declarations** unless explicitly requested. Additive changes are fine.
+- When a public declaration is renamed on request, remove the old name: do not keep it as a deprecated alias
+  (`@available(*, deprecated, renamed:)`) unless the maintainer explicitly asks for one.
 - Preserve the existing overload sets: several conveniences intentionally expose the same operation with
   different return types (`deviceRemainingFreeSpace` and `directoryOccupiedDiskSize` return `Int` or `String`).
 - Compatibility-sensitive surfaces: the global `NSPredicate` operators (`&&`, `||`, `+`, `-`, `|`, `!`),
